@@ -46,7 +46,6 @@ persistence:
       accessMode: ReadWriteMany
       size: 16M
       storageClass: manual
-# the workers have no resources of their own, so they get the resources of the web deployment
 workers:
   clock:
     # the chart inserts worker hostAliases without toYaml, so they have to be a YAML string
@@ -82,7 +81,14 @@ workers:
       probeType: "exec"
       command:
         - "true"
+    resources:
+      requests:
+        cpu: 20m
+        memory: 400Mi
+      limits:
+        memory: 600Mi
   worker:
+    # no resources of its own, so the chart gives it the resources of the web deployment
     # the chart inserts worker hostAliases without toYaml, so they have to be a YAML string
     hostAliases: |-
       - ip: "185.91.203.179"
