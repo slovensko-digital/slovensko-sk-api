@@ -61,3 +61,8 @@ production:
 .auto-deploy:
   image: "registry.gitlab.com/gitlab-org/cluster-integration/auto-deploy-image:${AUTO_DEPLOY_IMAGE_VERSION}"
   dependencies: [build]
+  before_script:
+    # The migration runs in a Helm hook, which has no security volume. With SSO_SP_SUBJECT the
+    # application reads the SSO keystore from that volume on boot, so the migration runs without it.
+    # The export replaces the DB_MIGRATE variable of the GitLab project.
+    - export DB_MIGRATE="env -u SSO_SP_SUBJECT bundle exec rails db:migrate"
